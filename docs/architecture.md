@@ -1,5 +1,7 @@
 # Almoner architecture
 
+[Interactive Archify diagram](https://joshdilipkumarpatel.github.io/almoner/architecture.html) · [Editable diagram source](almoner.architecture.json)
+
 ## What exists today
 
 Almoner is a Next.js application with one transactional PostgreSQL database. The web interface and agent API share the same wallet policy and ledger. The CLI is a client of MCP, not a separate payments engine.

@@ -15,7 +15,13 @@ npm run competition
 
 Open the local URL printed in the terminal and choose **Create a sandbox account**. Use a made-up email address. Verification email is disabled in this mode, so you can go straight to the actual dashboard, create a wallet, set vendor rules, and try the MCP and CLI flows. The app and temporary PostgreSQL database bind to loopback only. Stop with Ctrl+C. The runner generates disposable secrets, uses fake funds, sends no email, and doesn't reuse existing account data.
 
-For the system diagram and a proposed AWS deployment, see [Architecture](docs/architecture.md). The [older static illustration](https://joshdilipkumarpatel.github.io/almoner/) remains available, but it is not the actual-app judging path.
+The [older static illustration](https://joshdilipkumarpatel.github.io/almoner/) remains available, but it is not the actual-app judging path.
+
+## Architecture
+
+[Open the interactive Archify diagram](https://joshdilipkumarpatel.github.io/almoner/architecture.html) · [Architecture notes and proposed AWS deployment](docs/architecture.md)
+
+![Almoner system architecture: web dashboard and MCP/CLI share wallet policy, PostgreSQL, sandbox settlement and signed receipts](docs/architecture.svg)
 
 ## Start locally
 
