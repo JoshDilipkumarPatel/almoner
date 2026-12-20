@@ -22,7 +22,8 @@
     "db:migrate:dev": "prisma migrate dev --config prisma.release.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config prisma.release.config.ts",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "competition": "node scripts/competition.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.4.0",

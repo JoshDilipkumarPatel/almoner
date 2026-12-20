@@ -3,6 +3,7 @@
 //
 // Welcome email / signup side-effect (runs alongside the owner-admin grant — install `email`):
 //   import { sendEmail } from '@/lib/email/send';
+import { competitionMode } from '@/lib/business/competition';
 //   databaseHooks: { user: { create: { after: async (user) => {
 //     await sendEmail({ to: user.email, subject: 'Welcome', html: '<p>Welcome!</p>' }).catch(() => {});
 //   } } } },
@@ -26,11 +27,11 @@ import { sendEmail } from '@/lib/email/send';
 export const authConfig: BetterAuthOptions = {
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: !competitionMode(),
   },
   emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
+    sendOnSignUp: !competitionMode(),
+    sendOnSignIn: !competitionMode(),
     autoSignInAfterVerification: false,
     async sendVerificationEmail({ user, url }) {
       const link = new URL(url);
@@ -49,7 +50,7 @@ export const authConfig: BetterAuthOptions = {
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== '/sign-up/email') return;
+      if (ctx.path !== '/sign-up/email' || competitionMode()) return;
       const entered = z
         .object({
           email: z.string().trim().email(),

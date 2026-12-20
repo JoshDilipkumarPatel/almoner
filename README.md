@@ -4,9 +4,18 @@ Almoner gives AI agents wallets with enforceable spending rules. Developers can 
 
 **Release status:** private engineering preview. No live payments, no production email delivery configured here, and no deployment workflow in this repository. Hosted staging and dependency remediation are required before a customer launch.
 
-## Competition walkthrough
+## Competition: run the actual app
 
-The [no-login jury preview](https://joshdilipkumarpatel.github.io/almoner/) is an isolated simulation with fake funds. You can also download [the single HTML file](docs/index.html) and open it in a browser. The full authenticated product can be run locally below; neither the preview nor its hosting exposes the live app, connects to a payment provider, or removes email verification from actual accounts.
+Install Node.js 24 and start Docker, then run:
+
+```sh
+npm ci --ignore-scripts
+npm run competition
+```
+
+Open the local URL printed in the terminal and choose **Create a sandbox account**. Use a made-up email address. Verification email is disabled in this mode, so you can go straight to the actual dashboard, create a wallet, set vendor rules, and try the MCP and CLI flows. The app and temporary PostgreSQL database bind to loopback only. Stop with Ctrl+C. The runner generates disposable secrets, uses fake funds, sends no email, and doesn't reuse existing account data.
+
+For the system diagram and a proposed AWS deployment, see [Architecture](docs/architecture.md). The [older static illustration](https://joshdilipkumarpatel.github.io/almoner/) remains available, but it is not the actual-app judging path.
 
 ## Start locally
 

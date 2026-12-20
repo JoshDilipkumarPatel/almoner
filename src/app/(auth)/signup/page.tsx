@@ -1,7 +1,9 @@
 import { SignUpForm } from '@/components/custom/sign-up-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { competitionMode } from '@/lib/business/competition';
 
 export default function SignupPage() {
+  const competition = competitionMode();
   return (
     <main className="min-h-dvh flex items-center justify-center px-gutter py-section bg-[var(--background)]">
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -12,10 +14,14 @@ export default function SignupPage() {
       <Card className="relative w-full max-w-md shadow-brand border border-border/60 bg-card/95 backdrop-blur-sm">
         <CardHeader className="text-center pb-2">
           <CardTitle className="text-h4">Create an account</CardTitle>
-          <CardDescription>Early access requires an invitation</CardDescription>
+          <CardDescription>
+            {competition
+              ? 'Competition sandbox. Use a made-up email. No mail is sent.'
+              : 'Early access requires an invitation'}
+          </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
-          <SignUpForm />
+          <SignUpForm competition={competition} />
           <p className="mt-4 text-center text-small text-muted-foreground">
             Already have an account?{' '}
             <a

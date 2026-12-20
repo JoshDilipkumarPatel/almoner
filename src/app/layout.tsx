@@ -2,12 +2,14 @@
 // AGENTS.md "Customizing the shell" (lang/head/viewport/providers/nav/brand).
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { GlobalMounts } from '@/components/custom/global-mounts';
 import { HeadContent } from '@/components/custom/head-content';
 import { SiteFooter, SiteNav } from '@/components/custom/site-nav';
 import { AppProviders } from '@/components/providers';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
+import { competitionMode } from '@/lib/business/competition';
 import { locale } from '@/lib/locale';
 import { siteDescription, siteName, siteUrl } from '@/lib/site';
 import { viewportConfig } from '@/lib/viewport-config';
@@ -51,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Next.js 16: headers() is async. Reading it opts the route into dynamic
   // rendering (per-request) — required for the per-request CSP nonce.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const competition = competitionMode();
 
   return (
     <html lang={locale.lang} dir={locale.dir} suppressHydrationWarning>
@@ -67,6 +70,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* Global, data-driven nav rendered from src/lib/nav.ts — every page is
                 reachable without a per-page header. */}
             <SiteNav />
+            {competition ? (
+              <aside className="border-b border-border bg-secondary px-4 py-2 text-center text-sm">
+                Competition sandbox. Fake funds only.{' '}
+                <Link href="/signup" className="underline underline-offset-2">
+                  Create a sandbox account
+                </Link>
+              </aside>
+            ) : null}
             {children}
             <SiteFooter />
             {/* Global toast host — any client component can `import { toast } from 'sonner'`. */}

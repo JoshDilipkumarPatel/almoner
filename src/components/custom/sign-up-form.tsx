@@ -12,7 +12,7 @@ import { signUp } from '@/lib/auth-client';
 // file is user-owned. Calls better-auth's authClient.signUp.email; better-auth
 // requires a name field, so we collect one. On success the session cookie is
 // set by the catch-all route handler and the page reloads.
-export function SignUpForm() {
+export function SignUpForm({ competition = false }: { competition?: boolean }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [invite, setInvite] = useState<string | null | undefined>(undefined);
@@ -35,16 +35,20 @@ export function SignUpForm() {
     e.preventDefault();
     setPending(true);
     setError(undefined);
-    if (!invite) return;
+    if (!competition && !invite) return;
     const { error: signUpError } = await signUp
       .email(
         { name, email, password, callbackURL: '/login?verified=1' },
-        { headers: { 'x-almoner-invite': invite } },
+        { headers: invite ? { 'x-almoner-invite': invite } : undefined },
       )
       .catch(() => ({ error: { message: 'Could not reach Almoner. Try again.' } }));
     setPending(false);
     if (signUpError) {
       setError(signUpError.message ?? 'Could not create your account. Try again.');
+      return;
+    }
+    if (competition) {
+      window.location.assign('/dashboard');
       return;
     }
     setCreated(true);
@@ -56,8 +60,8 @@ export function SignUpForm() {
         Check your email for the verification link. After verifying, sign in to continue.
       </output>
     );
-  if (invite === undefined) return <output>Checking invitation.</output>;
-  if (!invite)
+  if (!competition && invite === undefined) return <output>Checking invitation.</output>;
+  if (!competition && !invite)
     return (
       <p>
         Account creation is invite-only. <Link href="/#waitlist">Join the waitlist</Link> or reopen
