@@ -1,0 +1,40 @@
+// `/mcp` `authorize` method. Tokens are single-use (`status`: "authorized" →
+// "settled" | "expired"), cryptographically random (`az_<32 hex chars>`), and
+// carry the exact approved amount + vendor/tool so downstream settlement can
+// clear them deterministically without recomputing policy.
+//
+// Self-contained: scalar FKs only (no `@relation` to framework-owned `User`).
+
+model Authorization {
+  id          String    @id @default(cuid())
+  /// Cryptographically random token (`az_<32 hex chars>` — 128 bits entropy).
+  token       String    @unique
+  /// Scalar FK → User.id (owner of the agent and wallet).
+  userId      String
+  /// Public agent identifier (`agt_...`).
+  agentId     String
+  /// Vendor or tool identifier checked against allow-list & per-tool caps.
+  tool        String
+  /// Approved amount in smallest billable unit (`100` = $0.01 USD).
+  amountUnits Int
+  /// Legacy rounded value. New fractional amounts have no whole-cent value.
+  amountCents Int?
+  idempotencyKey String?
+  remainingUnits BigInt?
+  currency    String    @default("USD")
+  /// "allow" | "allowed-by-policy"
+  decision    String    @default("allow")
+  /// Optional caller-supplied charge purpose.
+  purpose     String?
+  /// "authorized" | "settled" | "expired"
+  status      String    @default("authorized")
+  expiresAt   DateTime
+  settledAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([agentId, createdAt])
+  @@index([agentId, tool, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@unique([agentId, idempotencyKey])
+}

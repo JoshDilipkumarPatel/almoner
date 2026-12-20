@@ -1,0 +1,26 @@
+//
+// One rule per (agent, tool) — `toolName` matches a `Vendor.name` already on
+// the allowlist OR a free-form label the user wants to plan ahead with. Use
+// `@@unique([agentRowId, toolName])` so upsert can target the row by id.
+//
+// `Agent` itself lives in `prisma/schema/agents.prisma` (user-owned). It must
+// stay self-contained: this table references `Agent` via a scalar FK only —
+// no `@relation` field on `AgentSpendRule`, no back-relation on `Agent` — the
+// ownership gate rejects edits to the framework-owned models and Prisma can't
+// extend a model across files.
+//
+// Reads/writes scope by `Agent.userId` (joined in app code via
+// `prisma.agent.findFirst({ where: { id, userId } })`).
+
+model AgentSpendRule {
+  id              String   @id @default(cuid())
+  agentRowId      String   // scalar FK → Agent.id; read integrity enforced in app code by `where: { userId }` on Agent.
+  toolName        String   // Vendor.name from /allowlist, OR a free-form tool string the user wants to plan ahead with.
+  monthlyCapCents Int      // capped monthly $ allowance for this tool (integer cents, $0 means capped at zero).
+  perCallCapCents Int      // hard per-call cap for this tool (integer cents).
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([agentRowId, toolName])
+  @@index([agentRowId])
+}

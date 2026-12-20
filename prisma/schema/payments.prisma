@@ -1,0 +1,41 @@
+// Separates internal wallet ledger settlements from external provider
+// execution state (`pending` → `confirmed` | `failed` → `refunded`) so
+// reconciliation can verify 100% coverage between ledger and provider.
+//
+// Self-contained: scalar FKs only (no `@relation` to framework-owned models).
+
+model PaymentExecution {
+  id                String    @id @default(cuid())
+  /// External/sandbox provider payment confirmation id (`pay_sbx_<32 hex>`).
+  providerPaymentId String    @unique
+  /// Links 1:1 to `LedgerEntry.settlementId` (`st_<32 hex>`).
+  settlementId      String    @unique
+  /// Links to `Authorization.id`.
+  authorizationId   String?
+  /// Scalar FK → User.id.
+  userId            String
+  /// Public agent identifier (`agt_...`).
+  agentId           String
+  /// Scalar FK → Wallet.id.
+  walletId          String
+  /// Normalized counterparty / vendor identifier.
+  vendor            String
+  /// Exact amount in smallest billable units (`100` = $0.01 USD).
+  amountUnits       Int
+  currency          String    @default("USD")
+  /// Execution rail identifier (`"sandbox"` until live provider onboarding).
+  provider          String    @default("sandbox")
+  /// `"pending"` | `"confirmed"` | `"failed"` | `"refunded"`
+  status            String    @default("confirmed")
+  failureReason     String?
+  /// External/sandbox refund reference (`ref_sbx_<32 hex>`) when refunded.
+  refundId          String?   @unique
+  confirmedAt       DateTime?
+  refundedAt        DateTime?
+  reconciledAt      DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([agentId, createdAt])
+  @@index([status, createdAt])
+}

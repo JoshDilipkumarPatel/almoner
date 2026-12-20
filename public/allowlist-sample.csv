@@ -1,0 +1,6 @@
+name,paymentEndpoint,dailyCap,perCallCap,allowTags,denyTags
+Stripe Billing,https://api.stripe.com/v1/charges,50000,5000,billing|crypto,
+OpenAI,https://api.openai.com/v1/usage,20000,1000,llm|gpt-4,
+Anthropic,https://api.anthropic.com/v1/messages,20000,1500,llm|claude,
+Vercel,https://api.vercel.com/v1/usage,5000,500,hosting,
+GitHub,https://api.github.com/usage,3000,300,scm,

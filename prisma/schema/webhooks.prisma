@@ -1,0 +1,37 @@
+// for real-time spend alerts (`authorization.denied`, `settlement.completed`,
+// `refund.completed`, `wallet.frozen`).
+//
+// Self-contained: scalar FKs only (no `@relation` to framework-owned `User`).
+
+model WebhookEndpoint {
+  id           String            @id @default(cuid())
+  userId       String
+  url          String
+  /// HMAC-SHA256 signing secret (per-endpoint, generated at creation).
+  signingKey   String
+  /// Subscribed event types (e.g. ["authorization.denied", "settlement.completed"]).
+  events       String[]          @default([])
+  active       Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  deliveries   WebhookDelivery[]
+
+  @@index([userId, active])
+}
+
+model WebhookDelivery {
+  id          String          @id @default(cuid())
+  endpointId  String
+  endpoint    WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventType   String
+  payload     Json
+  status      String          @default("pending")
+  httpStatus  Int?
+  attempts    Int             @default(0)
+  lastError   String?
+  createdAt   DateTime        @default(now())
+  deliveredAt DateTime?
+
+  @@index([endpointId, createdAt])
+  @@index([status, createdAt])
+}

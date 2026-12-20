@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Almoner | Jury walkthrough</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#111b19;color:#eff5f0}body{margin:0;padding:clamp(1rem,5vw,4rem)}main{max-width:780px;margin:0 auto}.tag{font-size:.84rem;letter-spacing:.15em;text-transform:uppercase;color:#abccba}h1{font-size:clamp(2.25rem,6vw,4.1rem);line-height:1.07;letter-spacing:-.05em;margin:.25em 0}p{color:#c3d2ca}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin:1.8rem 0}.metrics div,.steps{border:1px solid #3a514a;border-radius:.8rem;background:#172522}.metrics div{padding:.8rem 1rem}.metrics span{display:block;font-size:1.35rem;color:#d6f5cf;font-variant-numeric:tabular-nums}.steps{display:grid;gap:.55rem;padding:1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}button{background:#b8e9bc;color:#101f15;font:inherit;font-weight:650;border:0;border-radius:.45rem;padding:.6rem;cursor:pointer}button:disabled{background:#283b34;color:#bbcac3;cursor:default}button:focus-visible{outline:3px solid #e0f083;outline-offset:3px}.activity{background:#0a1310;color:#c9e5d4;padding:1rem;border-radius:.65rem;font-variant-numeric:tabular-nums}.activity li{margin:.25rem 0}.quiet{font-size:.88rem}a{color:#c9eccd}
+</style>
+</head>
+<body><main>
+<p class="tag">Almoner / Competition preview</p>
+<h1>Give an agent a budget, not a blank check.</h1>
+<p>See one compute purchase from quote to receipt. This walkthrough is a browser simulation: no login, external requests, real GPU time, or real payments.</p>
+<div class="metrics" aria-label="Simulated wallet">
+<div>Available <span id="available">$1.00</span></div>
+<div>Reserved <span id="held">$0.00</span></div>
+<div>Settled <span id="spent">$0.00</span></div>
+</div>
+<div class="steps" aria-label="Purchase steps">
+<button id="quote">1. Quote 90 seconds</button>
+<button id="reserve" disabled>2. Reserve $0.09</button>
+<button id="settle" disabled>3. Settle 40 seconds</button>
+<button id="retry" disabled>4. Retry settlement</button>
+</div>
+<h2>Activity</h2>
+<ol id="events" class="activity" aria-live="polite"><li>Wallet ready. Only the example compute vendor is approved.</li></ol>
+<button id="reset" type="button">Reset walkthrough</button>
+<p class="quiet">The <a href="https://github.com/JoshDilipkumarPatel/almoner">full source</a> includes API and CLI implementations, email verification, and the authenticated wallet. This preview is intentionally separate and never reaches them.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const e = id => document.getElementById(id);
+  const total = 100, quoteCents = 9, actualCents = 4;
+  const receipt = 'PREVIEW-001';
+  let state = 'ready';
+  const display = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
+  function write(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    e('events').append(item);
+  }
+  function render() {
+    const held = state === 'reserved' ? quoteCents : 0;
+    const spent = state === 'settled' ? actualCents : 0;
+    e('available').textContent = display(total - held - spent);
+    e('held').textContent = display(held);
+    e('spent').textContent = display(spent);
+    e('quote').disabled = state !== 'ready';
+    e('reserve').disabled = state !== 'quoted';
+    e('settle').disabled = state !== 'reserved';
+    e('retry').disabled = state !== 'settled';
+  }
+  e('quote').addEventListener('click', () => {
+    if (state !== 'ready') return;
+    state = 'quoted';
+    write('Quoted $0.09 for up to 90 seconds. Nothing held yet.');
+    render();
+  });
+  e('reserve').addEventListener('click', () => {
+    if (state !== 'quoted') return;
+    state = 'reserved';
+    write('Vendor policy approved. Held $0.09 and reserved that amount from the available balance.');
+    render();
+  });
+  e('settle').addEventListener('click', () => {
+    if (state !== 'reserved') return;
+    state = 'settled';
+    write('40 seconds used. Charged $0.04 and released $0.05. Sample receipt ' + receipt + '.');
+    render();
+  });
+  e('retry').addEventListener('click', () => {
+    if (state !== 'settled') return;
+    write('Same sample receipt ' + receipt + '. No second charge.');
+  });
+  e('reset').addEventListener('click', () => {
+    state = 'ready';
+    e('events').replaceChildren();
+    write('Wallet ready. Only the example compute vendor is approved.');
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

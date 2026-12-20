@@ -1,0 +1,26 @@
+// per agent/user so the founder's admin engagement view can measure real
+// end-to-end activation beyond landing-page waitlist signups.
+//
+// Self-contained: scalar FKs only (no `@relation` to framework-owned `User` or
+// `WaitlistEntry` models — the ownership gate locks auth.prisma/waitlist.prisma).
+// Joined in app code by `userId`, `agentId`, or normalized lowercase `email`.
+
+model QuickstartStepEvent {
+  id        String   @id @default(cuid())
+  /// Optional scalar FK → User.id (when known via minted Agent or session).
+  userId    String?
+  /// Public agent identifier (`agt_...`) that executed the step.
+  agentId   String
+  /// Normalized lowercase email if known at record time.
+  email     String?
+  /// Step name: "discover" | "authorize" | "settle"
+  step      String
+  /// Optional metadata (e.g. authorization id or tool name) for auditability.
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, step, createdAt])
+  @@index([agentId, step, createdAt])
+  @@index([email, step, createdAt])
+  @@index([createdAt])
+}

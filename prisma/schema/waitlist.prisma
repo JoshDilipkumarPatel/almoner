@@ -1,0 +1,10 @@
+//
+// Self-contained waitlist model. No @relation, no foreign-model mutation.
+// Datasource + generator live in prisma/schema/_base.prisma (framework-owned
+// by the template). Do NOT redeclare them here.
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}

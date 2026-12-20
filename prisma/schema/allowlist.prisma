@@ -1,0 +1,17 @@
+
+model Vendor {
+  // Historical demo rows have no owner and grant no permissions.
+  userId         String?
+  normalizedName String?
+  id              String   @id @default(cuid())
+  name            String
+  paymentEndpoint String
+  dailyCap        Int
+  perCallCap      Int
+  allowTags       String[] @default([])
+  denyTags        String[] @default([])
+  createdAt       DateTime @default(now())
+
+  @@index([name])
+  @@unique([userId, normalizedName])
+}

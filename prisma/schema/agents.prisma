@@ -1,0 +1,39 @@
+//
+// The Agent model holds a user-minted `Agent` (id `agt_<uuid>`) distinct from the
+// framework-owned per-user Wallet. They share the `agt_…` brand prefix by
+// convention but live in different lifecycles:
+//   • Wallet (prisma/schema/wallet.prisma) — auto-seeded on sign-in,
+//     keyed on `userId`, derives its `agentId` from a cyrb53 hash.
+//   • Agent (below) — user-minted, persisted per click, holds a real
+//     `apiKeyHash` (sha256) and returns the plaintext key exactly once.
+//
+// `User` lives in the locked `prisma/schema/auth.prisma`, the ownership gate
+// rejects edits to it, and Prisma can't extend a model across files — so this
+// file uses a scalar `userId String` FK (no `@relation` to `User`). Read
+// integrity is enforced in app code: every Prisma query scopes by
+// `where: { userId: user.id }`.
+
+model Agent {
+  wallet         Wallet?
+  id          String   @id @default(cuid())
+  userId      String
+  /// Friendly id surfaced to the user; built `agt_<uuidv4>` by the route
+  /// handler's mint step. Unique across all agents on the platform.
+  agentId     String   @unique
+  /// SHA-256 hex digest of the apiKey, prefix `sha256:`. Plaintext is
+  /// returned once in the 201 body and is never persisted, logged, or
+  /// echoed by any detail/list surface.
+  apiKeyHash  String
+  /// Brand-prefix + first 4 hex chars of the key. Lets the dashboard show a
+  /// visible prefix (e.g. `almoner_8a4f…`) without exposing the secret.
+  keyPrefix   String
+  createdAt            DateTime  @default(now())
+  lastUsedAt           DateTime?
+  /// Optional monthly recurring $ stipend wired at mint — `null` means no
+  /// recurring top-up (caller tops up ad-hoc). Per-agent edit lives on
+  /// `/dashboard/agents/[id]`; persistence is integer cents.
+  monthlyStipendCents  Int?
+
+  @@index([userId])
+  @@index([userId, createdAt])
+}

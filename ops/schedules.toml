@@ -1,0 +1,14 @@
+[[crons]]
+name = "expire-authorizations"
+schedule = "*/15 * * * *"
+command = "node jobs/expire-authorizations.mjs"
+
+[[crons]]
+name = "daily-engagement-digest"
+schedule = "0 9 * * *"
+command = "node jobs/daily-engagement-digest.mjs"
+
+[[crons]]
+name = "allocate-monthly-stipends"
+schedule = "0 0 1 * *"
+command = "node jobs/allocate-monthly-stipends.mjs"

@@ -1,0 +1,64 @@
+// `User` lives in the framework-owned `prisma/schema/auth.prisma`, which the
+// ownership gate locks — so NO `@relation` to `User` here; reference via a
+// scalar `userId String` FK + `@@index([userId])` per `nextjs-prisma` SKILL.
+// Joined in app code by id (not `include: { user: true }`).
+//
+// Unlinked pre-upgrade wallets retain account ceilings only. Issued
+// identities have a dedicated wallet, linked to the stable Agent row.
+
+model Wallet {
+  id                 String   @id @default(cuid())
+  userId             String
+  agentId            String   @unique
+  agentRowId         String?  @unique
+  agent              Agent?   @relation(fields: [agentRowId], references: [id], onDelete: Restrict)
+  frozen             Boolean  @default(false)
+  entries            LedgerEntry[]
+  dailyCapCents      Int      // daily per-wallet cap; conservative default seeded on first sign-in.
+  perCallCapCents    Int      // per-call cap that an authorize call must respect.
+  perToolCapCents    Int      // per-tool allowance on a single vendor.
+  createdAt          DateTime @default(now())
+
+  @@index([userId])
+  transactions WalletTransaction[]
+}
+
+// Historical mixed sample/rounded data. Retained for review, never read
+// as ledger activity. Import from exact settled authorizations instead.
+model WalletTransaction {
+  id              String   @id @default(cuid())
+  walletId        String
+  ts              DateTime @default(now())
+  amountUSDCents  Int
+  vendorName      String
+
+  wallet          Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, ts])
+}
+
+model LedgerEntry {
+  id              String   @id @default(cuid())
+  userId          String
+  agentId         String
+  walletId        String
+  wallet          Wallet   @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  sequence        Int
+  createdAt       DateTime
+  kind            String
+  amountUnits     Int
+  tool            String
+  purpose         String?
+  reason          String?
+  authorizationId String?
+  settlementId    String?  @unique
+  policy          Json
+  previousHash    String?
+  hash            String
+  signature       String?
+
+  @@unique([walletId, sequence])
+  @@unique([authorizationId, kind])
+  @@index([userId, agentId, sequence])
+  @@index([userId, kind, createdAt])
+}

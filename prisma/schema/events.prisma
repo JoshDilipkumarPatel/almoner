@@ -1,0 +1,11 @@
+// platform-side; this captures agent-defined conversion events). Self-contained:
+// no relations, no cross-model references.
+
+model PageEvent {
+  id        String   @id @default(cuid())
+  kind      String
+  label     String?
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
