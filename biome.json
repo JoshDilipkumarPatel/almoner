@@ -3,7 +3,7 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.next", "!.cache", "!node_modules", "!dist"]
+    "includes": ["**", "!.next", "!.cache", "!node_modules", "!dist", "!docs/architecture.html"]
   },
   "linter": {
     "enabled": true,

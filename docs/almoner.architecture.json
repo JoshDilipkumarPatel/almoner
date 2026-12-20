@@ -11,141 +11,79 @@
       "type": "external",
       "label": "Platform owner",
       "sublabel": "Browser",
-      "pos": [
-        24,
-        55
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [24, 55],
+      "size": [194, 68]
     },
     {
       "id": "cli",
       "type": "external",
       "label": "Agent or CLI",
       "sublabel": "MCP client",
-      "pos": [
-        24,
-        225
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [24, 225],
+      "size": [194, 68]
     },
     {
       "id": "web",
       "type": "backend",
       "label": "Web dashboard",
       "sublabel": "Wallet and vendor settings",
-      "pos": [
-        286,
-        55
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [286, 55],
+      "size": [194, 68]
     },
     {
       "id": "mcp",
       "type": "backend",
       "label": "MCP API",
       "sublabel": "Agent key and wallet scope",
-      "pos": [
-        286,
-        225
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [286, 225],
+      "size": [194, 68]
     },
     {
       "id": "auth",
       "type": "security",
       "label": "Account access",
       "sublabel": "Invite and email verification",
-      "pos": [
-        570,
-        55
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [570, 55],
+      "size": [194, 68]
     },
     {
       "id": "policy",
       "type": "security",
       "label": "Spending policy",
       "sublabel": "Wallet and vendor limits",
-      "pos": [
-        570,
-        225
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [570, 225],
+      "size": [194, 68]
     },
     {
       "id": "db",
       "type": "database",
       "label": "PostgreSQL",
       "sublabel": "Policies, holds and ledger",
-      "pos": [
-        874,
-        55
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [874, 55],
+      "size": [194, 68]
     },
     {
       "id": "compute",
       "type": "backend",
       "label": "Sandbox purchase",
       "sublabel": "Quote, reserve, settle",
-      "pos": [
-        874,
-        225
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [874, 225],
+      "size": [194, 68]
     },
     {
       "id": "receipt",
       "type": "backend",
       "label": "Signed receipt",
       "sublabel": "Same receipt on retry",
-      "pos": [
-        1170,
-        225
-      ],
-      "size": [
-        194,
-        68
-      ]
+      "pos": [1170, 225],
+      "size": [194, 68]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
       "label": "Almoner server and data",
-      "wraps": [
-        "web",
-        "mcp",
-        "auth",
-        "policy",
-        "compute",
-        "receipt",
-        "db"
-      ]
+      "wraps": ["web", "mcp", "auth", "policy", "compute", "receipt", "db"]
     }
   ],
   "connections": [

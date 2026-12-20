@@ -68,12 +68,12 @@
   e('settle').addEventListener('click', () => {
     if (state !== 'reserved') return;
     state = 'settled';
-    write('40 seconds used. Charged $0.04 and released $0.05. Sample receipt ' + receipt + '.');
+    write(`40 seconds used. Charged $0.04 and released $0.05. Sample receipt ${receipt}.`);
     render();
   });
   e('retry').addEventListener('click', () => {
     if (state !== 'settled') return;
-    write('Same sample receipt ' + receipt + '. No second charge.');
+    write(`Same sample receipt ${receipt}. No second charge.`);
   });
   e('reset').addEventListener('click', () => {
     state = 'ready';

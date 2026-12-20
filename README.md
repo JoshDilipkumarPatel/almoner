@@ -1,29 +1,50 @@
 # Almoner
 
-Almoner gives AI agents wallets with enforceable spending rules. Developers can set caps and approved vendors, use the MCP endpoint or CLI to reserve and settle a sandbox purchase, and inspect the signed receipt in the ledger.
+**Programmable spending controls for AI agents.** Give an agent a wallet, decide which vendors it may pay and how much it may spend, then see what happened in a single ledger.
 
-**Release status:** private engineering preview. No live payments, no production email delivery configured here, and no deployment workflow in this repository. Hosted staging and dependency remediation are required before a customer launch.
+Almoner is for developers and platform teams whose agents need to buy compute, data, or API access on someone else's behalf. The owner sets the rules in the dashboard. Agents use MCP or the CLI. Both paths use the same wallet policies and transaction records.
 
-## Competition: run the actual app
+[Watch the product walkthrough](https://youtu.be/bWArdvCVfB4) | [Explore the interactive architecture](https://joshdilipkumarpatel.github.io/almoner/architecture.html) | [Run the sandbox](#try-almoner-locally)
 
-Install Node.js 24 and start Docker, then run:
+**Status:** The full application source is public. The runnable version uses synthetic funds. Live payments, hosted staging, and production email delivery have not been released.
+
+## What you can do
+
+| Surface | What it does |
+| --- | --- |
+| Onboarding | Collect waitlist entries, approve access, and require invited users to verify their email before signing in. |
+| Web workspace | Create agent wallets, set budgets and approved vendors, and review transaction activity. |
+| Spending controls | Enforce wallet and vendor limits before reserving funds. When more than one limit applies, the tighter limit wins. |
+| MCP and CLI | Discover wallet policy, quote a compute purchase, reserve the maximum, and settle the actual simulated usage. |
+| Ledger | Record the outcome and return a signed receipt. A settlement retry returns the same receipt without another charge. |
+
+For example, the sandbox quotes and reserves **$0.09** for up to 90 seconds of compute. Settling 40 simulated seconds charges **$0.04** and releases **$0.05**. Nothing is billed outside the sandbox.
+
+## Architecture
+
+[Open the interactive Archify diagram](https://joshdilipkumarpatel.github.io/almoner/architecture.html) | [Architecture notes and proposed AWS deployment](docs/architecture.md)
+
+![Almoner architecture: web workspace and MCP/CLI share wallet rules, PostgreSQL and the signed ledger](docs/architecture.svg)
+
+## Try Almoner locally
+
+Install Node.js 24 and start Docker. Run:
 
 ```sh
 npm ci --ignore-scripts
 npm run competition
 ```
 
-Open the local URL printed in the terminal and choose **Create a sandbox account**. Use a made-up email address. Verification email is disabled in this mode, so you can go straight to the actual dashboard, create a wallet, set vendor rules, and try the MCP and CLI flows. The app and temporary PostgreSQL database bind to loopback only. Stop with Ctrl+C. The runner generates disposable secrets, uses fake funds, sends no email, and doesn't reuse existing account data.
+Open the local URL printed by the runner, select **Create a sandbox account**, and use a made-up email. Create a wallet, approve `sandbox.compute`, and try a purchase via MCP or the CLI using the steps below. Press Ctrl+C when finished.
 
-The [older static illustration](https://joshdilipkumarpatel.github.io/almoner/) remains available, but it is not the actual-app judging path.
+The runner starts the actual application and a disposable PostgreSQL database bound to loopback. It skips email verification **only in this isolated mode**, generates temporary secrets, uses synthetic funds, sends no email, and does not reuse existing account data.
 
-## Architecture
+<a id="competition-run-the-actual-app"></a>
 
-[Open the interactive Archify diagram](https://joshdilipkumarpatel.github.io/almoner/architecture.html) · [Architecture notes and proposed AWS deployment](docs/architecture.md)
+The [competition's static walkthrough](https://joshdilipkumarpatel.github.io/almoner/) remains available. It is an illustration, not a hosted copy of the application.
 
-![Almoner system architecture: web dashboard and MCP/CLI share wallet policy, PostgreSQL, sandbox settlement and signed receipts](docs/architecture.svg)
 
-## Start locally
+## Developer setup
 
 Use Node.js 24 LTS and PostgreSQL 16. Start with an empty database.
 
@@ -56,6 +77,10 @@ This workflow requires a local ledger signing key; use a dedicated, disposable E
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The CI workflow also runs database integration tests on fresh PostgreSQL. To run them locally, use database name `almoner_smoke` on `127.0.0.1` and set `ALMONER_SMOKE=1`. Do not use a shared or production database.
 
 Job schedules are documented in `ops/schedules.toml`; this file does not start or deploy jobs. Timers are configured separately by operators.
+
+## Roadmap
+
+Next: verify a hosted staging environment, including migrations, backup restoration, and email delivery. Then validate one sandbox compute workflow with a design partner. Delegated budgets and per-task model usage attribution are planned, not implemented. Live payments remain off until the release gates are met.
 
 ## Security and release gates
 
